@@ -174,7 +174,7 @@ resource "aws_acmpca_certificate_authority" "root" {
 resource "aws_acmpca_certificate_authority" "issuing" {
   type = "SUBORDINATE"
   certificate_authority_configuration {
-    key_algorithm     = "EC_secp256r1"
+    key_algorithm     = "EC_prime256v1"
     signing_algorithm = "SHA256WITHECDSA"
     subject { common_name = "Corp Issuing CA G1" }
   }
