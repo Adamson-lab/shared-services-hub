@@ -11,7 +11,7 @@ issue 8201 pay.cn.corp.internal > "$D/cn.json"
 jq -r .data.certificate "$D/cn.json" > "$D/cn-leaf.pem"; jq -r .data.issuing_ca "$D/cn.json" > "$D/cn-int.pem"
 issue 8200 pay.corp.internal > "$D/hub.json"
 jq -r .data.certificate "$D/hub.json" > "$D/hub-leaf.pem"; jq -r .data.issuing_ca "$D/hub.json" > "$D/hub-int.pem"
-cat "$D/hub-root.crt" "$D/cn-root.crt" > "$D/bundle.pem"
+{ cat "$D/hub-root.crt"; echo; cat "$D/cn-root.crt"; echo; } > "$D/bundle.pem"
 
 echo "== DNS federation =="
 check "hub resolves cn.corp.internal via delegation to cloud B" "dig +short @127.0.0.1 -p 1053 app.cn.corp.internal | grep -q 172.30.1.40"
