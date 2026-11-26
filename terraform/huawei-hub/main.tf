@@ -104,6 +104,7 @@ resource "huaweicloud_ccm_private_ca" "root" {
   type                = "ROOT"
   key_algorithm       = "ECC384"
   signature_algorithm = "SHA384"
+  pending_days        = 7
   distinguished_name {
     common_name       = "Corp CN Root CA G1"
     country           = "CN"
