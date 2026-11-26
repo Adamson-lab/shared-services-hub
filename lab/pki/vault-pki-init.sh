@@ -43,6 +43,6 @@ vault write -format=json pki_int/issue/spoke-workloads \
 jq -r '.data.certificate' /tmp/issue.json >  /certs/tls.crt
 jq -r '.data.issuing_ca'  /tmp/issue.json >> /certs/tls.crt
 jq -r '.data.private_key' /tmp/issue.json >  /certs/tls.key
-cat /tmp/int.pem /certs/root.crt > /certs/chain.pem
+{ cat /tmp/int.pem; echo; cat /certs/root.crt; echo; } > /certs/chain.pem
 chmod 644 /certs/*
 echo "PKI ready: root + issuing CA + app.corp.internal cert issued"
