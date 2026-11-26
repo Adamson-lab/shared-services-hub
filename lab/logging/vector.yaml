@@ -1,0 +1,36 @@
+# Log pipeline: collect -> normalize -> classify -> ship.
+# Production: agents -> Kafka (buffer) -> SIEM (hot) + object-lock bucket (WORM, 7y).
+sources:
+  containers:
+    type: docker_logs
+    exclude_containers: ["ssh-lab-vector-1"]
+  salesforce:
+    type: http_server
+    address: 0.0.0.0:8686
+    decoding: { codec: json }
+    framing: { method: newline_delimited }
+transforms:
+  sf_tag:
+    type: remap
+    inputs: [salesforce]
+    source: |
+      .service = "salesforce"
+      .log_class = "audit"
+  normalize:
+    type: remap
+    inputs: [containers]
+    source: |
+      .service = replace(string!(.container_name), "ssh-lab-", "")
+      .service = replace(.service, "-1", "")
+      .log_class = "app"
+      if contains(string!(.message), "\"type\":\"request\"") || contains(string!(.message), "\"auth\"") { .log_class = "audit" }
+      if .service == "dns" { .log_class = "dns" }
+sinks:
+  loki:
+    type: loki
+    inputs: [normalize, sf_tag]
+    endpoint: http://loki:3100
+    encoding: { codec: json }
+    labels:
+      service: "{{ service }}"
+      log_class: "{{ log_class }}"

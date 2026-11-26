@@ -1,0 +1,37 @@
+# Overlay: simulates a SECOND CLOUD / sovereign boundary with its own DNS authority and its own PKI root.
+# Use: docker compose -f lab/docker-compose.yml -f lab/docker-compose.multicloud.yml up -d   (make up-multicloud)
+networks:
+  cloudb:
+    ipam:
+      config: [{ subnet: 172.30.1.0/24 }]
+volumes:
+  certs-cn: {}
+services:
+  dns:   # hub DNS gets a leg into cloud B (models the transit gateway / CEN / CCN)
+    networks:
+      cloudb: { ipv4_address: 172.30.1.2 }
+  dns-cloudb:
+    image: coredns/coredns:1.11.3
+    command: ["-conf", "/etc/coredns/Corefile"]
+    volumes: ["./dns-cloudb:/etc/coredns:ro"]
+    ports: ["1153:53/udp", "1153:53/tcp"]
+    networks: { cloudb: { ipv4_address: 172.30.1.53 } }
+  vault-cn:
+    image: hashicorp/vault:1.17
+    cap_add: [IPC_LOCK]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: root
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    ports: ["8201:8200"]
+    networks: { cloudb: { ipv4_address: 172.30.1.10 } }
+  vault-cn-init:
+    image: hashicorp/vault:1.17
+    depends_on: [vault-cn]
+    entrypoint: ["/bin/sh", "/scripts/vault-pki-init.sh"]
+    environment:
+      VAULT_ADDR: http://vault-cn:8200
+      ROOT_CN: Sovereign CN Root CA
+      ISSUING_CN: Sovereign CN Issuing CA G1
+      LEAF_CN: app.cn.corp.internal
+    volumes: ["./pki/vault-pki-init.sh:/scripts/vault-pki-init.sh:ro", "certs-cn:/certs"]
+    networks: [cloudb]

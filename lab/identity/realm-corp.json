@@ -1,0 +1,20 @@
+{
+  "realm": "corp",
+  "enabled": true,
+  "sslRequired": "none",
+  "groups": [{ "name": "platform-admins" }, { "name": "auditors" }],
+  "clients": [
+    { "clientId": "spoke-app", "enabled": true, "publicClient": true,
+      "directAccessGrantsEnabled": true, "standardFlowEnabled": true, "redirectUris": ["*"] },
+    { "clientId": "grafana", "enabled": true, "publicClient": false, "secret": "grafana-lab-secret",
+      "standardFlowEnabled": true, "redirectUris": ["http://localhost:3000/*"] }
+  ],
+  "users": [
+    { "username": "alice", "enabled": true, "email": "alice@corp.internal", "emailVerified": true,
+      "firstName": "Alice", "lastName": "Admin", "groups": ["/platform-admins"],
+      "credentials": [{ "type": "password", "value": "alice-pass", "temporary": false }] },
+    { "username": "bob", "enabled": true, "email": "bob@corp.internal", "emailVerified": true,
+      "firstName": "Bob", "lastName": "Auditor", "groups": ["/auditors"],
+      "credentials": [{ "type": "password", "value": "bob-pass", "temporary": false }] }
+  ]
+}

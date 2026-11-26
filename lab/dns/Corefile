@@ -1,0 +1,43 @@
+# Hub DNS: authoritative for corp.internal, sinkhole for threat-intel domains,
+# conditional forwarders for partner zones, recursive-with-cache for everything else.
+corp.internal:53 {
+    file /etc/coredns/corp.internal.zone
+    log
+    errors
+    prometheus :9153
+}
+
+# Federated zone: owned by the second "cloud" (sovereign boundary). Hub forwards, never duplicates.
+cn.corp.internal:53 {
+    forward . 172.30.1.53
+    cache 30
+    log
+    errors
+}
+
+# DNS firewall (RPZ-equivalent): known-bad domains answered NXDOMAIN and logged.
+malware.test:53 {
+    template IN ANY malware.test {
+        rcode NXDOMAIN
+    }
+    log
+}
+
+# Conditional forwarder example (partner / on-prem AD zone). Replace target in real deployments.
+partner.example:53 {
+    forward . 1.1.1.1
+    cache 30
+    log
+}
+
+.:53 {
+    cache 300
+    forward . 1.1.1.1 9.9.9.9 {
+        policy sequential
+        health_check 5s
+    }
+    loop
+    log
+    errors
+    health :8080
+}

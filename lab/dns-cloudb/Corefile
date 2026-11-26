@@ -1,0 +1,16 @@
+# "Cloud B" (stands in for a sovereign / second-cloud DNS). Owns cn.corp.internal; forwards corp.internal to the hub.
+cn.corp.internal:53 {
+    file /etc/coredns/cn.corp.internal.zone
+    log
+    errors
+}
+corp.internal:53 {
+    forward . 172.30.1.2
+    cache 30
+    log
+}
+.:53 {
+    forward . 1.1.1.1
+    cache 60
+    log
+}

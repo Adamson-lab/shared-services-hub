@@ -1,0 +1,7 @@
+$ORIGIN cn.corp.internal.
+$TTL 300
+@   IN SOA ns1.cn.corp.internal. hostmaster.corp.internal. ( 2026112601 3600 600 604800 300 )
+@   IN NS  ns1.cn.corp.internal.
+ns1 IN A   172.30.1.53
+app IN A   172.30.1.40
+pay IN A   172.30.1.41

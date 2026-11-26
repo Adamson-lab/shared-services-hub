@@ -1,0 +1,9 @@
+$ORIGIN corp.internal.
+$TTL 300
+@        IN SOA ns1.corp.internal. hostmaster.corp.internal. ( 2026112601 3600 600 604800 300 )
+@        IN NS  ns1.corp.internal.
+ns1      IN A   172.30.0.53
+vault    IN A   172.30.0.10
+keycloak IN A   172.30.0.20
+loki     IN A   172.30.0.30
+app      IN A   172.30.0.40
