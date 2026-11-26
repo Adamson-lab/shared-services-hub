@@ -44,8 +44,17 @@ jobs:
         run: bash ./lab/scripts/smoke-test.sh
       - name: Multi-cloud tests
         run: bash ./lab/scripts/multicloud-test.sh
+      - name: Spoke app diagnostics
+        if: failure()
+        run: |
+          echo "=== spoke-app container logs ==="
+          docker logs ssh-lab-spoke-app-1 2>&1 | tail -40
+          echo "=== nginx config test ==="
+          docker run --rm -v ssh-lab_certs:/certs:ro -v "$PWD/lab/spoke/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t 2>&1 || true
+          echo "=== files in cert volume ==="
+          docker run --rm -v ssh-lab_certs:/certs:ro alpine ls -la /certs
       - name: Container status and logs on failure
         if: failure()
         run: |
           docker compose -f lab/docker-compose.yml -f lab/docker-compose.multicloud.yml ps -a
-          docker compose -f lab/docker-compose.yml -f lab/docker-compose.multicloud.yml logs --tail=80
+          docker compose -f lab/docker-compose.yml -f lab/docker-compose.multicloud.yml logs --tail=15
