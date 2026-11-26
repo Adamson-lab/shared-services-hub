@@ -110,7 +110,7 @@ resource "huaweicloud_ccm_private_ca" "root" {
     state             = "Shanghai"
     locality          = "Shanghai"
     organization      = "Corp"
-    organization_unit = "Security"
+    organizational_unit = "Security"
   }
   validity {
     type  = "YEAR"
