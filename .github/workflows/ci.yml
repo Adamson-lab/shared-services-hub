@@ -41,9 +41,9 @@ jobs:
           done
           echo "services not ready in time"; exit 1
       - name: Core smoke tests
-        run: ./lab/scripts/smoke-test.sh
+        run: bash ./lab/scripts/smoke-test.sh
       - name: Multi-cloud tests
-        run: ./lab/scripts/multicloud-test.sh
+        run: bash ./lab/scripts/multicloud-test.sh
       - name: Container status and logs on failure
         if: failure()
         run: |
