@@ -125,14 +125,15 @@ resource "ibm_sm_private_certificate_configuration_root_ca" "root" {
 }
 
 resource "ibm_sm_private_certificate_configuration_intermediate_ca" "issuing" {
-  instance_id = ibm_resource_instance.sm.guid
-  region      = var.region
-  name        = "corp-issuing-g1"
-  common_name = "Corp Issuing CA G1"
-  issuer      = ibm_sm_private_certificate_configuration_root_ca.root.name
-  max_ttl     = "43800h"
-  key_type    = "ecdsa"
-  key_bits    = 256
+  instance_id    = ibm_resource_instance.sm.guid
+  region         = var.region
+  name           = "corp-issuing-g1"
+  common_name    = "Corp Issuing CA G1"
+  issuer         = ibm_sm_private_certificate_configuration_root_ca.root.name
+  max_ttl        = "43800h"
+  key_type       = "ecdsa"
+  key_bits       = 256
+  signing_method = "internal"
 }
 
 resource "ibm_sm_private_certificate_configuration_template" "workloads" {
